@@ -95,6 +95,16 @@ test('the near walls stand inside the side panes, and the cavern and fade centre
   expect(shifts.filter((x) => x === -20).length).toBe(2)
 })
 
+test('the strips behind the panes hold detail that never moves, glows or holds eyes', () => {
+  for (const state of [RUNNING, WORST]) {
+    const strips = /<!--pane-strips-->([\s\S]*)<!--\/pane-strips-->/.exec(buildScene(state))?.[1] ?? ''
+    expect(strips).toContain(`<svg x="${PANE_INSET.left}"`)
+    expect(strips).toContain(`<svg x="${-PANE_INSET.right}"`)
+    expect(strips).toContain('class="m"')
+    expect(strips).not.toMatch(/<animate|class="(?:glow|key|fl|mv|eye|orb|pu|pu2)\b|<!--E-->/)
+  }
+})
+
 test('the scene draws at whisper level', () => {
   expect(buildScene(RUNNING)).toContain('.scene{opacity:0.38}')
 })
