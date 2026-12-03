@@ -88,11 +88,11 @@ test('the walls and cavern are anchored as specified', () => {
 
 test('the near walls stand inside the side panes, and the cavern and fade centre between them', () => {
   const svg = buildScene(RUNNING)
-  expect(PANE_INSET).toEqual({ left: 200, right: 240 })
+  expect(PANE_INSET).toEqual({ left: 200, right: 330 })
   expect(svg).toContain('<svg x="200" width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMinYMid meet"')
-  expect(svg).toContain('<svg x="-240" width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMaxYMid meet"')
+  expect(svg).toContain('<svg x="-330" width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMaxYMid meet"')
   const shifts = [...svg.matchAll(/<g transform="translate\((-?[\d.]+) 0\)">/g)].map((m) => Number(m[1]))
-  expect(shifts.filter((x) => x === -20).length).toBe(2)
+  expect(shifts.filter((x) => x === -65).length).toBe(2)
 })
 
 test('the strips behind the panes hold detail that never moves, glows or holds eyes', () => {

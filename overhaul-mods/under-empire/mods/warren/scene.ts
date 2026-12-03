@@ -217,7 +217,7 @@ const DEFS = `<defs>
 // right. The Backdrop is not told whether they are open, so the walls are laid out for the usual case of both
 // open: each near wall stands at the inner edge of its pane, so its tunnels, machines and actors sit in the
 // open space beside the transcript. Behind a pane, or in the strip it leaves when closed, is bare rock.
-export const PANE_INSET = { left: 200, right: 240 } as const
+export const PANE_INSET = { left: 200, right: 330 } as const
 
 // Where the transcript column is centred: midway between the two panes, not the window's centre.
 const MID_SHIFT = (PANE_INSET.left - PANE_INSET.right) / 2
