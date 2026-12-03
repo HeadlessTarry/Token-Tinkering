@@ -104,7 +104,10 @@ function flame(x: number, y: number, size: number, n: number): string {
   )
 }
 
-const brazier = (x: number, y: number) => beam(x - 16, y, x, y - 28, 3) + beam(x + 16, y, x, y - 28, 3) + `<path class="m" d="M${x - 18} ${y - 34}h36l-6 11h-24z"/>` + flame(x, y - 32, 22, 1)
+// A brazier's stand and bowl; a cold one, gone out, is all there is.
+const coldBrazier = (x: number, y: number) => beam(x - 16, y, x, y - 28, 3) + beam(x + 16, y, x, y - 28, 3) + `<path class="m" d="M${x - 18} ${y - 34}h36l-6 11h-24z"/>`
+
+const brazier = (x: number, y: number) => coldBrazier(x, y) + flame(x, y - 32, 22, 1)
 
 const torch = (x: number, y: number, n: number) => beam(x - 4, y + 26, x, y, 4) + flame(x, y + 2, 18, n)
 
@@ -126,8 +129,9 @@ function hoist(): string {
   )
 }
 
-function gear(x: number, y: number, r: number, dur: number, rev = false): string {
-  const spin = `<animateTransform attributeName="transform" type="rotate" from="0" to="${rev ? -360 : 360}" dur="${dur}s" repeatCount="indefinite"/>`
+/** A cog, turning once every `dur` seconds; with no `dur`, a still one. */
+function gear(x: number, y: number, r: number, dur?: number, rev = false): string {
+  const spin = dur ? `<animateTransform attributeName="transform" type="rotate" from="0" to="${rev ? -360 : 360}" dur="${dur}s" repeatCount="indefinite"/>` : ''
   return (
     `<g transform="translate(${x} ${y})"><g>${spin}` +
     `<circle class="teeth" r="${r}" stroke-width="7" stroke-dasharray="5 4 3 5 6 3 4 9 5 4 2 5"/>` +
@@ -213,8 +217,28 @@ const DEFS = `<defs>
 
 // ---------- walls ----------
 
+// The desktop app's side panes, in CSS pixels: the session sidebar on the left and the context panel on the
+// right. The Backdrop is not told whether they are open, so the walls are laid out for the usual case of both
+// open: each near wall stands at the inner edge of its pane, so its tunnels, machines and actors sit in the
+// open space beside the transcript. Behind a pane, or in the strip it leaves when closed, is still clutter (see
+// the strips below).
+export const PANE_INSET = { left: 200, right: 330 } as const
+
+// How far right, in CSS px, the transcript column's centre sits from the window's: midway between the two panes.
+const CENTRE_SHIFT_X = (PANE_INSET.left - PANE_INSET.right) / 2
+
+// A near wall's frame, or its strip's: the 560x900 drawing, scaled to the window's height and standing at the
+// inner edge of its side's pane.
+function wallSvg(side: 'left' | 'right', body: string): string {
+  const frame = side === 'left' ? `x="${PANE_INSET.left}"` : `x="${-PANE_INSET.right}"`
+  const align = side === 'left' ? 'xMinYMid' : 'xMaxYMid'
+  return `<svg ${frame} width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="${align} meet" overflow="visible">${body}</svg>`
+}
+
 function leftWall(): string {
-  return `<svg width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMinYMid meet" overflow="visible">
+  return wallSvg(
+    'left',
+    `
 <path class="r" d="M-400 -50H500C470 50 480 110 455 160C430 210 470 260 445 320C420 380 470 430 440 500C415 560 465 620 440 690C420 750 470 820 455 950H-400Z"/>
 <path class="edge" d="M500 -50C470 50 480 110 455 160C430 210 470 260 445 320C420 380 470 430 440 500C415 560 465 620 440 690C420 750 470 820 455 950"/>
 <path class="strata" d="M0 120C120 110 260 140 430 125M0 560C150 548 300 575 445 560M0 330C90 320 200 345 300 330"/>
@@ -259,16 +283,17 @@ ${beam(330, 604, 294, 574, 4)}<rect class="b" x="304" y="582" width="5" height="
 ${lightning(win(17 / L.boost, 6, 0.25, 0), 'M118 690L132 684L118 676L131 668', 125, 680, 50)}
 ${lightning(win(293 / L.boost, 200, 0.9, 0), 'M125 636L140 618L133 604L162 590L155 577L190 572L204 586L232 566L250 578L284 572M162 590L171 613L163 626M190 572L197 551L188 538M232 566L238 546M140 618L108 600L114 586', 200, 590)}
 </g>
-${rat('M330 414L-30 414', win(23, 6, 3.2, 0), true, { fade: 0.9 })}
-${rat('M330 818L-30 818', win(41, 12, 3.6, 0), true, { fade: 0.9 })}
-${rat('M330 818L-30 818', win(41, 12.5, 3.6, 0), true, { fade: 0.9 })}
-${rat('M-30 244L118 244', win(53, 30, 2.2, 0), false, { fade: 0.9 })}
+${rat('M330 414L0 414', win(23, 6, 3.2, 0), true, { fade: 0.9 })}
+${rat('M330 818L0 818', win(41, 12, 3.6, 0), true, { fade: 0.9 })}
+${rat('M330 818L0 818', win(41, 12.5, 3.6, 0), true, { fade: 0.9 })}
+${rat('M0 244L118 244', win(53, 30, 2.2, 0), false, { fade: 0.9 })}
 ${mouth(330, 420, 96, 122, 'fire')}
 ${mouth(120, 250, 70, 86)}
 ${mouth(330, 822, 112, 142, 'fire')}
 ${mouth(418, 640, 40, 48)}
 ${hoist()}
-</svg>`
+`,
+  )
 }
 
 // Clan Skryre works on the right wall: a piston drives a crank, the crank works a bellows,
@@ -303,7 +328,9 @@ ${lightning(win(67 / L.boost, 30, 0.35, 0), 'M426 316L444 304L456 314L486 298', 
 }
 
 function rightWall(): string {
-  return `<svg width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMaxYMid meet" overflow="visible">
+  return wallSvg(
+    'right',
+    `
 <path class="r" d="M960 -50H70C100 60 85 120 115 180C140 240 95 300 125 360C150 420 100 480 130 550C155 610 105 680 125 750C140 810 100 860 110 950H960Z"/>
 <path class="edge" d="M70 -50C100 60 85 120 115 180C140 240 95 300 125 360C150 420 100 480 130 550C155 610 105 680 125 750C140 810 100 860 110 950"/>
 <path class="strata" d="M120 180C260 170 400 195 560 182M130 620C260 610 420 632 560 618M118 440C240 432 330 450 400 440"/>
@@ -328,11 +355,72 @@ ${torch(500, 476, 1)}${torch(372, 768, 3)}
 <path class="edge" d="M-200 836L100 830L240 838L380 828L560 834"/>
 ${machine()}
 ${rat('M440 534L256 534', win(29, 3, 4.4, 0), true, { back: true, fade: 0.9 })}
-${rat('M450 830L600 830', win(47, 25, 2.5, 0), false, { fade: 0.9 })}
+${rat('M450 830L556 830', win(47, 25, 2.5, 0), false, { fade: 0.9 })}
 ${mouth(300, 300, 110, 140, 'fire')}
 ${mouth(440, 540, 80, 96)}
 ${mouth(450, 834, 120, 150)}
-</svg>`
+`,
+  )
+}
+
+// ---------- the strips behind the panes ----------
+
+// Each near wall carries on past its outer edge, into the strip a side pane covers. It is seen only with
+// that pane closed, so it holds still clutter alone: nothing here animates, glows or holds eyes. Drawn after
+// both walls, so its jitter never moves the walls' approved shapes, in its own svg anchored like its wall.
+
+const crate = (x: number, y: number, w: number, h: number) =>
+  `<rect class="m" x="${x}" y="${y - h}" width="${w}" height="${h}" rx="2"/><path class="beam" stroke-width="2" d="M${x + 3} ${y - h + 3}L${x + w - 3} ${y - 3}M${x + w - 3} ${y - h + 3}L${x + 3} ${y - 3}"/>`
+
+const sack = (x: number, y: number) =>
+  `<path class="sack" d="M${x - 12} ${y}C${x - 15} ${y - 14} ${x - 8} ${y - 21} ${x - 3} ${y - 22}L${x - 5} ${y - 27}L${x + 5} ${y - 27}L${x + 3} ${y - 22}C${x + 8} ${y - 21} ${x + 15} ${y - 14} ${x + 12} ${y}Z"/>`
+
+const barrel = (x: number, y: number) =>
+  `<rect class="m" x="${x - 12}" y="${y - 32}" width="24" height="32" rx="6"/><rect class="b" x="${x - 13}" y="${y - 26}" width="26" height="3"/><rect class="b" x="${x - 13}" y="${y - 9}" width="26" height="3"/>`
+
+const cage = (x: number, top: number, len: number) =>
+  `<path class="chain" d="M${x} ${top}V${top + len}"/><rect class="m" x="${x - 16}" y="${top + len}" width="32" height="5"/><rect class="m" x="${x - 16}" y="${top + len + 40}" width="32" height="5"/>` +
+  `<path class="bars" d="M${x - 14} ${top + len + 4}V${top + len + 41}M${x - 5} ${top + len + 4}V${top + len + 41}M${x + 5} ${top + len + 4}V${top + len + 41}M${x + 14} ${top + len + 4}V${top + len + 41}"/>`
+
+function leftStrip(): string {
+  return wallSvg(
+    'left',
+    `
+<path class="r2" d="M0 0H-400V20L-370 40L-330 16L-290 44L-250 20L-215 52L-180 12L-150 48L-110 22L-80 58L-50 14L-20 30Z"/>
+<path class="strata" d="M-400 200C-300 190 -150 214 0 204M-400 700C-280 690 -120 712 0 700"/>
+${tunnel(-150, 600, 84, 104)}
+${mouth(-150, 600, 84, 104)}
+${beam(-250, 313, -254, 820, 5)}${beam(-40, 313, -36, 470, 5)}${beam(-250, 330, -40, 460, 3)}${beam(-40, 330, -250, 460, 3)}
+${planks(-262, -20, 300)}
+${ladder(-96, 820, -80, 300)}
+${crate(-236, 300, 34, 30)}${crate(-226, 270, 24, 22)}${sack(-180, 300)}${gear(-130, 280, 18)}
+${cage(-200, 0, 150)}
+<path class="pipe" d="M0 586H-40V780H-270"/><circle class="b" cx="-40" cy="700" r="9"/><circle class="k" cx="-40" cy="700" r="6"/>
+${beam(-20, 250, -2, 226, 4)}
+${barrel(-226, 820)}${barrel(-200, 820)}${crate(-180, 820, 36, 28)}${sack(-128, 820)}${coldBrazier(-30, 820)}
+`,
+  )
+}
+
+function rightStrip(): string {
+  return wallSvg(
+    'right',
+    `
+<path class="r2" d="M560 0H960V40L940 40L900 18L870 62L840 24L800 50L760 14L720 56L690 20L650 46L610 16L580 42Z"/>
+<path class="strata" d="M560 182C680 175 800 196 960 186M560 618C700 610 820 632 960 622"/>
+<path class="edge" d="M560 834L640 830L740 838L860 832L960 836"/>
+<path class="pipe" d="M560 90H960M700 90V160M880 90V250H930"/>${gear(700, 90, 14)}${gear(880, 250, 18)}
+${tunnel(720, 420, 90, 112)}
+${mouth(720, 420, 90, 112)}
+${planks(664, 790, 420)}${beam(670, 433, 640, 520, 4)}${beam(780, 433, 800, 520, 4)}
+${cage(820, 0, 200)}
+${beam(600, 653, 596, 834, 5)}${beam(830, 653, 836, 834, 5)}${beam(600, 670, 830, 820, 3)}${beam(830, 670, 600, 820, 3)}
+${planks(588, 850, 640)}
+<rect class="m" x="640" y="560" width="40" height="80" rx="4"/><rect class="b" x="636" y="570" width="48" height="5"/><rect class="b" x="636" y="620" width="48" height="5"/><rect class="k" x="653" y="580" width="14" height="36" rx="3"/>
+${crate(700, 640, 30, 26)}${sack(752, 640)}${ladder(800, 834, 812, 640)}
+${barrel(630, 834)}${crate(660, 834, 40, 32)}${crate(668, 802, 26, 22)}${sack(726, 834)}${sack(746, 834)}${coldBrazier(870, 834)}
+`,
+  )
 }
 
 // ---------- style ----------
@@ -440,24 +528,29 @@ export function buildScene(state: WarrenState = { running: false, eyes: [] }): s
   // Near walls first: they draw from the seeded jitter, so their shapes stay as approved.
   const left = leftWall()
   const right = rightWall()
+  const strips = leftStrip() + rightStrip()
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none">
 ${css()}${DEFS}
 <!--layer:background-->
 <rect class="bg" width="100%" height="100%"/>
 <g class="scene">
 <!--layer:far-cavern-->
+<g transform="translate(${CENTRE_SHIFT_X} 0)">
 ${deepLeft()}
 ${deepRight()}
+</g>
 <!--layer:back-fog-->
 ${FOG_BACK}
 <!--layer:near-walls-->
 ${left}
 ${right}
+<!--layer:pane-strips-->
+${strips}
 <!--layer:front-fog-->
 ${FOG_FRONT}
 </g>
 <!--layer:centre-fade-->
-${FADE}
+<g transform="translate(${CENTRE_SHIFT_X} 0)">${FADE}</g>
 <!--layer:vertical-fade-->
 <rect width="100%" height="100%" fill="url(#vfade)"/>
 </svg>`

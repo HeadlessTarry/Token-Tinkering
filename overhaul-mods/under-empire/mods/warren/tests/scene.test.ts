@@ -2,7 +2,7 @@ import { describe, expect, test } from 'claude-code/testing'
 
 import type { WarrenEye, WarrenState } from '../../../types'
 import { SPOTS } from '../eyes'
-import { buildScene } from '../scene'
+import { buildScene, PANE_INSET } from '../scene'
 
 const BACKDROP_SVG_LIMIT = 131_072
 const SCENE_BUDGET = Math.floor(BACKDROP_SVG_LIMIT * 0.6)
@@ -68,6 +68,7 @@ test('the scene stacks its layers in order', () => {
     '<!--layer:far-cavern-->',
     '<!--layer:back-fog-->',
     '<!--layer:near-walls-->',
+    '<!--layer:pane-strips-->',
     '<!--layer:front-fog-->',
     '<!--layer:centre-fade-->',
     '<!--layer:vertical-fade-->',
@@ -84,6 +85,39 @@ test('the walls and cavern are anchored as specified', () => {
   expect(svg).toContain('<svg width="50%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMaxYMid meet"')
   expect(svg).toContain('<svg x="50%" width="50%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMinYMid meet"')
   expect(svg).toContain('viewBox="-1 0 2 900" preserveAspectRatio="xMidYMid meet"')
+})
+
+test('the near walls stand inside the side panes, and the cavern and fade centre between them', () => {
+  const svg = buildScene(RUNNING)
+  expect(PANE_INSET).toEqual({ left: 200, right: 330 })
+  expect(svg).toContain('<svg x="200" width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMinYMid meet"')
+  expect(svg).toContain('<svg x="-330" width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMaxYMid meet"')
+  const shift = `<g transform="translate(${(PANE_INSET.left - PANE_INSET.right) / 2} 0)">`
+  expect(svg).toContain(`<!--layer:far-cavern-->\n${shift}\n<svg width="50%"`)
+  expect(svg).toContain(`<!--layer:centre-fade-->\n${shift}<svg width="100%" height="100%" viewBox="-1 0 2 900"`)
+})
+
+/** The text of one layer: from its marker to the next. */
+const layer = (svg: string, name: string) => svg.split(`<!--layer:${name}-->`)[1]?.split('<!--layer:')[0] ?? ''
+
+test('the strips behind the panes hold detail that never moves, glows or holds eyes', () => {
+  for (const state of [RUNNING, WORST]) {
+    const strips = layer(buildScene(state), 'pane-strips')
+    expect(strips).toContain(`<svg x="${PANE_INSET.left}"`)
+    expect(strips).toContain(`<svg x="${-PANE_INSET.right}"`)
+    expect(strips).toContain('class="m"')
+    expect(strips).not.toMatch(/<animate|class="(?:glow|key|fl|mv|eye|orb|pu|pu2|gl\d?|gf|puff|drift|needle)\b|<!--E-->/)
+  }
+})
+
+test('no rat walks past its wall into the strip behind a pane', () => {
+  const walls = layer(buildScene(RUNNING), 'near-walls')
+  const paths = [...walls.matchAll(/<animateMotion[^>]*path="([^"]+)"/g)].map((m) => m[1] ?? '')
+  expect(paths.length).toBeGreaterThan(0)
+  for (const path of paths) {
+    for (const [, x] of path.matchAll(/[ML](-?[\d.]+) /g)) expect(Number(x), path).toBeGreaterThanOrEqual(0)
+    for (const [, x] of path.matchAll(/[ML](-?[\d.]+) /g)) expect(Number(x), path).toBeLessThanOrEqual(560)
+  }
 })
 
 test('the scene draws at whisper level', () => {
