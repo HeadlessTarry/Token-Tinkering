@@ -2,7 +2,7 @@ import { describe, expect, test } from 'claude-code/testing'
 
 import type { WarrenEye, WarrenState } from '../../../types'
 import { SPOTS } from '../eyes'
-import { buildScene } from '../scene'
+import { buildScene, PANE_INSET } from '../scene'
 
 const BACKDROP_SVG_LIMIT = 131_072
 const SCENE_BUDGET = Math.floor(BACKDROP_SVG_LIMIT * 0.6)
@@ -84,6 +84,15 @@ test('the walls and cavern are anchored as specified', () => {
   expect(svg).toContain('<svg width="50%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMaxYMid meet"')
   expect(svg).toContain('<svg x="50%" width="50%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMinYMid meet"')
   expect(svg).toContain('viewBox="-1 0 2 900" preserveAspectRatio="xMidYMid meet"')
+})
+
+test('the near walls stand inside the side panes, and the cavern and fade centre between them', () => {
+  const svg = buildScene(RUNNING)
+  expect(PANE_INSET).toEqual({ left: 200, right: 240 })
+  expect(svg).toContain('<svg x="200" width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMinYMid meet"')
+  expect(svg).toContain('<svg x="-240" width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMaxYMid meet"')
+  const shifts = [...svg.matchAll(/<g transform="translate\((-?[\d.]+) 0\)">/g)].map((m) => Number(m[1]))
+  expect(shifts.filter((x) => x === -20).length).toBe(2)
 })
 
 test('the scene draws at whisper level', () => {

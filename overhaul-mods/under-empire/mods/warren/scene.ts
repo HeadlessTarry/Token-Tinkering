@@ -213,8 +213,17 @@ const DEFS = `<defs>
 
 // ---------- walls ----------
 
+// The desktop app's side panes, in CSS pixels: the session sidebar on the left and the context panel on the
+// right. The Backdrop is not told whether they are open, so the walls are laid out for the usual case of both
+// open: each near wall stands at the inner edge of its pane, so its tunnels, machines and actors sit in the
+// open space beside the transcript. Behind a pane, or in the strip it leaves when closed, is bare rock.
+export const PANE_INSET = { left: 200, right: 240 } as const
+
+// Where the transcript column is centred: midway between the two panes, not the window's centre.
+const MID_SHIFT = (PANE_INSET.left - PANE_INSET.right) / 2
+
 function leftWall(): string {
-  return `<svg width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMinYMid meet" overflow="visible">
+  return `<svg x="${PANE_INSET.left}" width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMinYMid meet" overflow="visible">
 <path class="r" d="M-400 -50H500C470 50 480 110 455 160C430 210 470 260 445 320C420 380 470 430 440 500C415 560 465 620 440 690C420 750 470 820 455 950H-400Z"/>
 <path class="edge" d="M500 -50C470 50 480 110 455 160C430 210 470 260 445 320C420 380 470 430 440 500C415 560 465 620 440 690C420 750 470 820 455 950"/>
 <path class="strata" d="M0 120C120 110 260 140 430 125M0 560C150 548 300 575 445 560M0 330C90 320 200 345 300 330"/>
@@ -303,7 +312,7 @@ ${lightning(win(67 / L.boost, 30, 0.35, 0), 'M426 316L444 304L456 314L486 298', 
 }
 
 function rightWall(): string {
-  return `<svg width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMaxYMid meet" overflow="visible">
+  return `<svg x="${-PANE_INSET.right}" width="100%" height="100%" viewBox="0 0 560 900" preserveAspectRatio="xMaxYMid meet" overflow="visible">
 <path class="r" d="M960 -50H70C100 60 85 120 115 180C140 240 95 300 125 360C150 420 100 480 130 550C155 610 105 680 125 750C140 810 100 860 110 950H960Z"/>
 <path class="edge" d="M70 -50C100 60 85 120 115 180C140 240 95 300 125 360C150 420 100 480 130 550C155 610 105 680 125 750C140 810 100 860 110 950"/>
 <path class="strata" d="M120 180C260 170 400 195 560 182M130 620C260 610 420 632 560 618M118 440C240 432 330 450 400 440"/>
@@ -446,8 +455,10 @@ ${css()}${DEFS}
 <rect class="bg" width="100%" height="100%"/>
 <g class="scene">
 <!--layer:far-cavern-->
+<g transform="translate(${MID_SHIFT} 0)">
 ${deepLeft()}
 ${deepRight()}
+</g>
 <!--layer:back-fog-->
 ${FOG_BACK}
 <!--layer:near-walls-->
@@ -457,7 +468,7 @@ ${right}
 ${FOG_FRONT}
 </g>
 <!--layer:centre-fade-->
-${FADE}
+<g transform="translate(${MID_SHIFT} 0)">${FADE}</g>
 <!--layer:vertical-fade-->
 <rect width="100%" height="100%" fill="url(#vfade)"/>
 </svg>`
