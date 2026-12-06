@@ -8,7 +8,7 @@ claude plugin install under-empire@token-tinkering
 ```
 
 | Feature | What it is |
-|---------|------------|
+| --- | --- |
 | `Warlock Engineer` output style | A scheming Skaven voice for prose; code, commands and artefacts stay plain ([output-styles/warlock-engineer.md](output-styles/warlock-engineer.md)) |
 | Reminder hook | A `UserPromptSubmit` command hook that adds [hooks/reminder.txt](hooks/reminder.txt) to every prompt, so the voice holds in long sessions |
 | Warren | A permanent desktop backdrop: a dim Skaven warren behind the transcript, still when the agent is idle, alive with machinery and watching eyes when it works (below) |
@@ -30,7 +30,7 @@ The warren reads as a gauge of activity, and draws no creature.
 - **Scaling:** while a turn runs, each active task speeds the machinery up, brightens the warpstone and brings lightning more often. A strike lasts as long at 13 tasks as at none.
 
 | While a turn runs | Machinery speed | Warpstone brightness | Lightning frequency |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | no tasks | 1x | 40% | base rate |
 | 13 tasks | about 3.3x | 100% | about 8x |
 
@@ -62,7 +62,7 @@ The warren is designed for dark mode only. A mod cannot detect the person's ligh
 ### Files
 
 | File | Role |
-|---|---|
+| --- | --- |
 | `mods/warren/register.tsx` | The `session.start` hook that sets the backdrop and glass, and the `Backdrop` render hook |
 | `mods/warren/scene.ts` | `buildScene(state)`: the whole warren as one SVG string, built from named layers, from the turn flag and the open eyes |
 | `mods/warren/level.ts` | The activity level (machinery speed, warpstone brightness, lightning frequency): the tuning knobs |

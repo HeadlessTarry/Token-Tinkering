@@ -2,9 +2,11 @@
 name: Auto-Merge
 
 on:  # yamllint disable-line rule:truthy
-  # zizmor: ignore[dangerous-triggers] the called workflow in HeadlessTarry/.github never checks out or runs pull request code; it only reads the PR number to approve and enable auto-merge for Dependabot PRs
+  # zizmor: ignore[dangerous-triggers] the called workflow in HeadlessTarry/.github never checks out or runs pull request code; it only reads the PR number to approve and auto-merge Dependabot PRs
   pull_request_target:
     types: [opened, synchronize]
+
+permissions: {}
 
 jobs:
   auto-merge:

@@ -1,0 +1,11 @@
+---
+extends: default
+
+ignore: |
+  .worktrees/
+
+rules:
+  line-length:
+    max: 200
+  new-lines:
+    type: unix
