@@ -18,12 +18,16 @@ Run all project checks to confirm changes are working correctly. CI runs the sam
 Each hook's arguments, file filters and versions live in [.pre-commit-config.yaml](../.pre-commit-config.yaml).
 
 | Hook | Guards |
-|------|--------|
+| --- | --- |
 | `end-of-file-fixer`, `trailing-whitespace`, `mixed-line-ending` | File hygiene; these fix files in place |
 | `check-merge-conflict`, `check-added-large-files`, `check-case-conflict` | Merge-conflict markers, large files, and names that collide on case-insensitive file systems |
 | `check-json` | Every JSON file parses |
+| `check-markdown-links` | Relative Markdown links resolve on disk (shared hook from `HeadlessTarry/.github`) |
 | `shellcheck` | Shell script correctness, plus `[[ ]]` and a default `case` branch |
+| `shfmt` | Shell script formatting, fixed in place |
 | `zizmor`, `actionlint` | Insecure patterns and validity in GitHub workflows |
+| `markdownlint-cli2` | Markdown style, configured in [.markdownlint-cli2.yaml](../.markdownlint-cli2.yaml) |
+| `yamllint` | YAML style, run with `--strict` and configured in [.yamllint](../.yamllint) |
 | `biome` | JavaScript, TypeScript and JSON lint and formatting, fixed in place; settings, and the reason each rule is off for the mods, in [biome.jsonc](../biome.jsonc) |
 | `marketplace-rule` | Every marketplace entry is an overhaul mod: its `source` is a folder directly under `overhaul-mods/` ([scripts/check_marketplace.mjs](../scripts/check_marketplace.mjs)) |
 | `marketplace-validate` | `claude plugin validate .` when the marketplace changes |
@@ -36,9 +40,15 @@ The three `claude plugin` hooks run [scripts/claude_plugin.mjs](../scripts/claud
 These hooks run on commit only:
 
 | Hook | Guards |
-|------|--------|
+| --- | --- |
 | `no-commit-to-branch` | No commits directly to `main` (skipped by `run_checks.sh`) |
-| `commit-msg-format` | Commit summary is `type: Summary`, with `type` one of `feat`, `fix`, `docs`, `chore` |
+| `commit-msg-format` | Commit summary is `type: Summary`, with `type` one of `feat`, `fix`, `docs`, `chore` (shared hook from `HeadlessTarry/.github`) |
+
+This hook runs in `run_checks.sh` only, at the `manual` stage:
+
+| Hook | Guards |
+| --- | --- |
+| `check-markdown-links-online` | The same links as `check-markdown-links`, plus external URLs, which respond. It skips every `github.com/HeadlessTarry` URL (shared hook from `HeadlessTarry/.github`) |
 
 ## 🧩 Individual Commands
 

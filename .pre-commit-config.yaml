@@ -19,12 +19,25 @@ repos:
       - id: check-case-conflict
       - id: check-json
 
+  # Shared HeadlessTarry hooks: commit message format and Markdown links
+  - repo: https://github.com/HeadlessTarry/.github
+    rev: 1fc19894616cddf9669fc38cc8fc40d20d93c0e4
+    hooks:
+      - id: commit-msg-format
+      - id: check-markdown-links
+      - id: check-markdown-links-online
+
   # Shell
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.11.0.1
     hooks:
       - id: shellcheck
-        args: [--enable=require-double-brackets, --enable=add-default-case]
+        args: [--external-sources, --enable=require-double-brackets, --enable=add-default-case]
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.14.1-1
+    hooks:
+      - id: shfmt
+        args: [--write]
 
   # GitHub workflows
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
@@ -37,7 +50,18 @@ repos:
     hooks:
       - id: actionlint
 
-  # Local hooks
+  # Markdown and YAML
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict]
+
+  # Repo-specific
   - repo: local
     hooks:
       - id: biome
@@ -75,9 +99,3 @@ repos:
         language: system
         files: ^scripts/.*\.mjs$
         pass_filenames: false
-      - id: commit-msg-format
-        name: Check commit message format
-        entry: '\A(feat|fix|docs|chore): \S'
-        language: pygrep
-        args: [--multiline, --negate]
-        stages: [commit-msg]
