@@ -16,6 +16,7 @@ Scope: every `*.md`.
 
 - **Single source of truth.** Apply the Pruning guidance in the `writing-for-agents` skill: link to the canonical doc, file, or directory.
 - **Present state.** Describe what the repo contains today. Mention future mods only as a scope limit ("scope is limited to X; others may follow").
+- **ADR limitations.** Each ADR in `docs/adr/` names the platforms its decision covers and its known limitations.
 
 ## 🔐 Config and permissions
 

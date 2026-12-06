@@ -2,9 +2,27 @@
 
 > Bolt-on mischief for Claude Code
 
+## ℹ️ About
+
 The maintainer's overhaul mods for Claude Code, served through the `token-tinkering` marketplace.
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=HeadlessTarry_Token-Tinkering&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=HeadlessTarry_Token-Tinkering)
+
+## 🗂️ Layout
+
+```text
+AGENTS.md            → conventions for agents working here
+.claude-plugin/      → marketplace "token-tinkering" (overhaul mods only)
+overhaul-mods/<id>/  → one overhaul mod per folder; its mods live in mods/<mod>/
+scripts/             → check scripts and their tests
+setup_dev_env.sh     → installs the pinned npm tools and the git hooks
+run_checks.sh        → local and CI checks
+docs/                → developer docs
+```
+
+## 📚 Documentation
+
+See [Development Environment](docs/development_environment.md) and [Running Checks](docs/running-checks.md).
 
 ## 🎭 Overhaul mods
 
@@ -20,19 +38,3 @@ claude plugin install <id>@token-tinkering
 | [`under-empire`](overhaul-mods/under-empire/README.md) | The `Warlock Engineer` output style (a scheming Skaven voice for prose, plain professional artefacts), a reminder hook that keeps the voice on, the warren backdrop that shows running subagents and background tasks as watching eyes |
 
 Plugins here set no `version`, so each commit is a new version and `claude plugin update` picks it up.
-
-## 🗂️ Directory Structure
-
-```text
-AGENTS.md            → conventions for agents working here
-.claude-plugin/      → marketplace "token-tinkering" (overhaul mods only)
-overhaul-mods/<id>/  → one overhaul mod per folder; its mods live in mods/<mod>/
-scripts/             → check scripts and their tests
-setup_dev_env.sh     → installs the pinned npm tools and the git hooks
-run_checks.sh        → local and CI checks
-docs/                → developer docs
-```
-
-## 🤝 Contributing
-
-See [Development Environment](docs/development_environment.md) and [Running Checks](docs/running-checks.md).
