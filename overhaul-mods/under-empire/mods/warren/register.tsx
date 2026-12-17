@@ -4,7 +4,7 @@ import { buildScene } from './scene'
 import { readWarren, registerTracker, startSession } from './tracker'
 
 const SCENE = 'warren'
-const GLASS = { blur: 24, opacity: 0.78, tint: '#0a0806' } as const
+const GLASS = { blur: 10, opacity: 0.85, tint: '#0a0806' } as const
 /** Every session, interactive or not. */
 const ANY_SESSION = { isInteractive: [true, false] }
 

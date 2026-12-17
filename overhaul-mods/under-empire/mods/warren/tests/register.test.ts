@@ -3,7 +3,7 @@ import { expect, test } from 'claude-code/testing'
 type On = Parameters<Parameters<typeof test>[1]>[1]
 
 const START = { cwd: 'C:/work', isInteractive: true } as never
-const GLASS = { blur: 24, opacity: 0.78, tint: '#0a0806' }
+const GLASS = { blur: 10, opacity: 0.85, tint: '#0a0806' }
 const mount = (surface: 'desktop' | 'mobile' | 'terminal', scene: string) =>
   ({ plugin: 'under-empire', surface, component: 'Backdrop', requestId: 'backdrop', props: { scene, glass: GLASS } }) as never
 
