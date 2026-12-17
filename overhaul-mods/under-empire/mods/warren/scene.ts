@@ -176,8 +176,9 @@ function mouth(cx: number, by: number, w: number, h: number, glow?: 'fire'): str
   return `<g clip-path="url(#${holes.get(`${cx},${by}`)})"><ellipse cx="${cx}" cy="${by - h * 0.42}" rx="${w * 0.52}" ry="${h * 0.56}" fill="url(#throat)"/>${e}${g}</g>`
 }
 
-// A burst of warp-lightning: invisible for the cycle, three flickers at its window.
-function lightning(t: Win, d: string, gx: number, gy: number, reach = 460): string {
+// A burst of warp-lightning: invisible for the cycle, three flickers at its window. A small strike may
+// also flash its surroundings; a wall-wide flash costs the GPU too much.
+function lightning(t: Win, d: string, flash?: { x: number; y: number; r: number }): string {
   // At rest there is none. When busy, strikes come more often but each lasts as long as ever, so the
   // markers keep it out of the machinery's speed-up and the stillness pass.
   if (L.inert) return ''
@@ -186,14 +187,14 @@ function lightning(t: Win, d: string, gx: number, gy: number, reach = 460): stri
   const vals = '0;0;1;0.1;0.9;0;1;0;0'
   const kt = `0;${t.a};${k(0.08)};${k(0.25)};${k(0.35)};${k(0.5)};${k(0.62)};${t.b};1`
   const flick = `<animate attributeName="opacity" begin="${t.begin}" dur="${t.dur}" repeatCount="indefinite" values="${vals}" keyTimes="${kt}"/>`
-  // The glow builds a little before the strike and lingers after it.
-  const pre = r3(Math.max(0, t.a - len * 2))
-  const glow = `<animate attributeName="opacity" begin="${t.begin}" dur="${t.dur}" repeatCount="indefinite" values="0;0;0.35;1;0.6;0;0" keyTimes="0;${pre};${t.a};${k(0.4)};${t.b};${r3(Math.min(0.999, t.b + len))};1"/>`
-  // The flash lights the whole wall for a moment: a temporary third light source.
-  return (
-    `<!--E--><g class="mv" opacity="0">${glow}<circle cx="${gx}" cy="${gy}" r="${reach}" fill="url(#flashGlow)"/></g>` +
-    `<g class="mv" opacity="0">${flick}<path class="bolt0" d="${d}"/><path class="bolt1" d="${d}"/></g><!--/E-->`
-  )
+  let light = ''
+  if (flash) {
+    // The glow builds a little before the strike and lingers after it.
+    const pre = r3(Math.max(0, t.a - len * 2))
+    const glow = `<animate attributeName="opacity" begin="${t.begin}" dur="${t.dur}" repeatCount="indefinite" values="0;0;0.35;1;0.6;0;0" keyTimes="0;${pre};${t.a};${k(0.4)};${t.b};${r3(Math.min(0.999, t.b + len))};1"/>`
+    light = `<g class="mv" opacity="0">${glow}<circle cx="${flash.x}" cy="${flash.y}" r="${flash.r}" fill="url(#flashGlow)"/></g>`
+  }
+  return `<!--E-->${light}<g class="mv" opacity="0">${flick}<path class="bolt0" d="${d}"/><path class="bolt1" d="${d}"/></g><!--/E-->`
 }
 
 // ---------- defs ----------
@@ -272,7 +273,7 @@ ${torch(396, 728, 2)}
 ${beam(125, 706, 125, 652, 4)}
 <path class="coil" d="M117 700L133 694L117 688L133 682L117 676L133 670L117 664L133 658"/>
 <circle class="orb" cx="125" cy="645" r="9"/>
-<circle class="key pu" cx="125" cy="640" r="330" fill="url(#keyGlow)"/><circle class="glow pu" cx="125" cy="645" r="70" fill="url(#warpGlow)"/>
+<circle class="key" cx="125" cy="640" r="330" fill="url(#keyGlow)"/><circle class="glow pu" cx="125" cy="645" r="70" fill="url(#warpGlow)"/>
 ${gear(214, 838, 22, 9)}${gear(250, 810, 14, 5.7, true)}
 <rect class="m" x="54" y="748" width="20" height="54" rx="3"/>
 <rect class="b" x="59" y="722" width="10" height="34"><animate attributeName="y" values="722;704;722" dur="2.9s" repeatCount="indefinite"/></rect>
@@ -280,8 +281,8 @@ ${gear(214, 838, 22, 9)}${gear(250, 810, 14, 5.7, true)}
 <path class="needle" d="M155 772V766"><animateTransform attributeName="transform" type="rotate" values="-50 155 772;20 155 772;-5 155 772;55 155 772;-50 155 772" dur="5.3s" repeatCount="indefinite"/></path>
 <g class="drift"><circle class="puff pf1" cx="90" cy="556" r="6"/><circle class="puff pf2" cx="90" cy="556" r="6"/><circle class="puff pf3" cx="90" cy="556" r="6"/></g>
 ${beam(330, 604, 294, 574, 4)}<rect class="b" x="304" y="582" width="5" height="12" transform="rotate(-40 306 588)"/><circle class="b" cx="290" cy="571" r="6"/>
-${lightning(win(17 / L.boost, 6, 0.25, 0), 'M118 690L132 684L118 676L131 668', 125, 680, 50)}
-${lightning(win(293 / L.boost, 200, 0.9, 0), 'M125 636L140 618L133 604L162 590L155 577L190 572L204 586L232 566L250 578L284 572M162 590L171 613L163 626M190 572L197 551L188 538M232 566L238 546M140 618L108 600L114 586', 200, 590)}
+${lightning(win(17 / L.boost, 6, 0.25, 0), 'M118 690L132 684L118 676L131 668', { x: 125, y: 680, r: 50 })}
+${lightning(win(293 / L.boost, 200, 0.9, 0), 'M125 636L140 618L133 604L162 590L155 577L190 572L204 586L232 566L250 578L284 572M162 590L171 613L163 626M190 572L197 551L188 538M232 566L238 546M140 618L108 600L114 586')}
 </g>
 ${rat('M330 414L0 414', win(23, 6, 3.2, 0), true, { fade: 0.9 })}
 ${rat('M330 818L0 818', win(41, 12, 3.6, 0), true, { fade: 0.9 })}
@@ -313,7 +314,7 @@ ${beam(398, 428, 376, 486, 4)}${beam(550, 428, 530, 486, 4)}
 <rect class="b" x="398" y="348" width="44" height="5"/><rect class="b" x="398" y="378" width="44" height="5"/><rect class="b" x="398" y="406" width="44" height="5"/>
 <rect class="pu" x="414" y="356" width="12" height="48" rx="3" fill="url(#tankWin)"/>
 ${beam(420, 340, 420, 322, 3)}<circle class="b" cx="420" cy="317" r="6"/>
-<circle class="key pu2" cx="420" cy="360" r="330" fill="url(#keyGlow)"/><circle class="glow pu2" cx="420" cy="370" r="80" fill="url(#warpGlow)"/>
+<circle class="key" cx="420" cy="360" r="330" fill="url(#keyGlow)"/><circle class="glow pu2" cx="420" cy="370" r="80" fill="url(#warpGlow)"/>
 <rect class="b" x="464" y="414" width="72" height="6"/>
 <g transform="translate(500 414)">
 <g><animateTransform attributeName="transform" type="scale" values="1 1;1 .6;1 1" ${pump}/>
@@ -322,8 +323,8 @@ ${beam(420, 340, 420, 322, 3)}<circle class="b" cx="420" cy="317" r="6"/>
 <g><animateTransform attributeName="transform" type="translate" values="0 0;0 16;0 0" ${pump}/>
 <rect class="b" x="-36" y="-46" width="72" height="6"/>${beam(0, -46, 0, -104, 5)}</g>
 </g>
-${lightning(win(241 / L.boost, 120, 0.7, 0), 'M420 311L408 286L418 268L396 240L406 222L384 190L392 170L376 138L380 118L372 96M396 240L374 250M384 190L405 176M376 138L358 147', 398, 205)}
-${lightning(win(67 / L.boost, 30, 0.35, 0), 'M426 316L444 304L456 314L486 298', 456, 306, 140)}
+${lightning(win(241 / L.boost, 120, 0.7, 0), 'M420 311L408 286L418 268L396 240L406 222L384 190L392 170L376 138L380 118L372 96M396 240L374 250M384 190L405 176M376 138L358 147')}
+${lightning(win(67 / L.boost, 30, 0.35, 0), 'M426 316L444 304L456 314L486 298', { x: 456, y: 306, r: 140 })}
 </g>`
 }
 
@@ -464,11 +465,11 @@ ${PALETTE}
 </style>`
 }
 
-// Fog planes: one behind the walls (depth), two drifting bands in front.
+// Fog planes: one behind the walls (depth), two bands in front. All still: they span the window.
 const FOG_BACK = `<rect class="fog fogback" width="100%" height="100%" fill="url(#fogBack)"/>`
 const FOG_FRONT = `<g class="fog fogfront">
-<rect x="-10%" y="48%" width="120%" height="16%" fill="url(#band)"><animateTransform attributeName="transform" type="translate" values="-40 0;40 0;-40 0" dur="83s" repeatCount="indefinite"/></rect>
-<rect x="-10%" y="80%" width="120%" height="22%" fill="url(#band)"><animateTransform attributeName="transform" type="translate" values="30 0;-30 0;30 0" dur="61s" repeatCount="indefinite"/></rect>
+<rect x="-10%" y="48%" width="120%" height="16%" fill="url(#band)"/>
+<rect x="-10%" y="80%" width="120%" height="22%" fill="url(#band)"/>
 </g>`
 
 // The deep cavern: far walls anchored to the window's centre, not its edges, so a wide window

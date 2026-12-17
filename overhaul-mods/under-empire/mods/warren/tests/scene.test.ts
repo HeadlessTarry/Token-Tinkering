@@ -138,6 +138,26 @@ test('a running turn animates the machinery, rats and warp-lightning with SMIL a
   expect(svg).toContain('class="bolt1"')
 })
 
+describe('no animation covers a large part of the window', () => {
+  const svg = buildScene(RUNNING)
+
+  test('both front fog bands are drawn still', () => {
+    const fog = layer(svg, 'front-fog')
+    expect(fog.match(/url\(#band\)/g)).toHaveLength(2)
+    expect(fog).not.toContain('<animate')
+  })
+
+  test('the two wall-wide key glows do not pulse', () => {
+    const classes = [...svg.matchAll(/<circle class="([^"]*)"[^>]*fill="url\(#keyGlow\)"/g)].map((m) => m[1])
+    expect(classes).toEqual(['key', 'key'])
+  })
+
+  test('only the small lightning strikes flash their surroundings', () => {
+    const radii = [...svg.matchAll(/<circle[^>]*r="(\d+)" fill="url\(#flashGlow\)"/g)].map((m) => Number(m[1]))
+    expect(radii).toEqual([50, 140])
+  })
+})
+
 test('only fire-lit tunnels glow, and none glows green', () => {
   const svg = buildScene(RUNNING)
   expect(svg).toContain('fill="url(#fireIn)"')
@@ -224,9 +244,10 @@ describe('eyes', () => {
 })
 
 describe('activity levels', () => {
-  test('machinery runs faster as tasks multiply: the 3.7s piston becomes 1.108s at 13 tasks', () => {
+  test('machinery runs faster as tasks multiply: the 3.7s piston becomes 1.947s from 5 tasks up', () => {
     expect(piston(buildScene(RUNNING))).toBe(3.7)
-    expect(piston(buildScene(busy(13)))).toBe(1.108)
+    expect(piston(buildScene(busy(5)))).toBe(1.947)
+    expect(piston(buildScene(busy(13)))).toBe(1.947)
   })
 
   test('warpstone glows brighter with every task, to full', () => {
@@ -238,7 +259,7 @@ describe('activity levels', () => {
   test('lightning strikes more often with more tasks, yet each strike lasts as long as ever', () => {
     const calm = firstStrike(buildScene(RUNNING))
     const stormy = firstStrike(buildScene(busy(13)))
-    expect(stormy.cycle).toBeLessThan(calm.cycle / 5)
+    expect(Math.abs(stormy.cycle - calm.cycle / 3.75)).toBeLessThan(0.01)
     expect(Math.abs(calm.seconds - 0.25)).toBeLessThan(0.02)
     expect(Math.abs(stormy.seconds - 0.25)).toBeLessThan(0.02)
   })

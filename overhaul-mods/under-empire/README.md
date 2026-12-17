@@ -27,16 +27,17 @@ The warren reads as a gauge of activity, and draws no creature.
 
 - **Machinery:** at rest, when the agent is waiting for you, everything is still: no animation, the warpstone very dim, no lightning. Whenever the agent is running a turn the machinery moves, and it stills again when the turn ends.
 - **Eyes:** with nothing running there are no eyes. Each running subagent or background task opens one pair of red eyes in a tunnel, up to 13 pairs, and the pair closes when its task ends. A freed spot is reused by the next task. Past 13 nothing extra is drawn and no tally is shown. Eyes fade open and closed, blink out of step with one another, and keep their tunnel spot for the task's life. Deeper spots show smaller, dimmer eyes. A background task that outlives the turn keeps its eyes while the machinery goes still.
-- **Scaling:** while a turn runs, each active task speeds the machinery up, brightens the warpstone and brings lightning more often. A strike lasts as long at 13 tasks as at none.
+- **Scaling:** while a turn runs, each active task brightens the warpstone, and speeds the machinery up and brings lightning more often until 5 tasks, where both stop growing to spare the GPU. A strike lasts as long at 13 tasks as at none.
 
 | While a turn runs | Machinery speed | Warpstone brightness | Lightning frequency |
 | --- | --- | --- | --- |
 | no tasks | 1x | 40% | base rate |
-| 13 tasks | about 3.3x | 100% | about 8x |
+| 5 tasks | 1.9x | 65% | 3.75x |
+| 13 tasks | 1.9x | 100% | 3.75x |
 
-The formulas (`1 + 0.18 × tasks`, `0.4 + 0.05 × tasks` capped at 1, `1 + 0.55 × tasks`) are the first values tried, kept in [mods/warren/level.ts](mods/warren/level.ts) to tune. At rest the warpstone sits at 12% brightness.
+The formulas (`1 + 0.18 × tasks` and `1 + 0.55 × tasks`, both counting at most 5 tasks, and `0.4 + 0.05 × tasks` capped at 1) are the first values tried, kept in [mods/warren/level.ts](mods/warren/level.ts) to tune. At rest the warpstone sits at 12% brightness.
 
-- **Light:** warp machinery is each wall's main light; braziers and torches add a much dimmer orange light, and warp-lightning flashes (from the machinery only) add brief extra light. Only fire-lit tunnels glow, in orange.
+- **Light:** warp machinery is each wall's main light; braziers and torches add a much dimmer orange light, and the small warp-lightning strikes flash briefly. To spare the GPU, the wide warpstone glows and fog bands hold still, and the larger strikes have no flash. Only fire-lit tunnels glow, in orange.
 - **Drawing:** one hand-authored SVG with no script or external loads, drawn at about 38% opacity under frosted glass. The shapes are seeded, so the warren looks the same on every render. The scene is rebuilt only when something real happens (a turn or a task starts or ends), and bursts of starts and finishes within about 250 ms change it once.
 - **Reduced motion:** with `prefers-reduced-motion: reduce`, stylesheet animation stops and the moving actors are hidden.
 - **Desktop only:** the terminal, VS Code and mobile surfaces draw no warren.
